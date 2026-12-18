@@ -18,7 +18,9 @@ class ReferenceTokenParser
         }
 
         if ($token->is(T_NAME_QUALIFIED)) {
-            return "{$namespace}\\{$token->text}";
+            [$first, $rest] = explode('\\', $token->text, 2);
+
+            return $usages->findFcqnForIdentifier($first, $namespace).'\\'.$rest;
         }
 
         if ($token->is(T_STRING)) {

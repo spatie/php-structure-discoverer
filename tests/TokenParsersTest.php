@@ -239,6 +239,26 @@ PHP;
     expect(getDiscoveredStructure($definition))->extends->toBe('Spatie\PhpAutoDiscoverer\Parents\ParentClass');
 });
 
+it('can reference a sub namespace of an import', function () {
+    $definition = <<<'PHP'
+    namespace Spatie\PhpAutoDiscoverer;
+
+    use Illuminate\Contracts;
+
+    class BaseClass extends Contracts\Support\Arrayable{}
+PHP;
+
+    expect(getDiscoveredStructure($definition))->extends->toBe(Arrayable::class);
+});
+
+it('can reference a sub namespace in the global namespace', function () {
+    $definition = <<<'PHP'
+    class BaseClass extends Parents\ParentClass{}
+PHP;
+
+    expect(getDiscoveredStructure($definition))->extends->toBe('Parents\ParentClass');
+});
+
 it('can reference an external class', function () {
     $definition = <<<'PHP'
     namespace Spatie\PhpAutoDiscoverer;
@@ -619,6 +639,21 @@ PHP;
             new DiscoveredAttribute('Spatie\Attributes\FirstAttribute'),
             new DiscoveredAttribute('Spatie\SecondAttribute'),
         ]);
+});
+
+it('can resolve an attribute through an aliased namespace import', function () {
+    $definition = <<<'PHP'
+    namespace App\Entity;
+
+    use Doctrine\ORM\Mapping as ORM;
+
+    #[ORM\Entity]
+    class BaseClass{}
+PHP;
+
+    expect(getDiscoveredStructure($definition))
+        ->toBeInstanceOf(DiscoveredClass::class)
+        ->attributes->toEqual([new DiscoveredAttribute('Doctrine\ORM\Mapping\Entity')]);
 });
 
 it('can resolve an attribute after one with an array argument', function () {

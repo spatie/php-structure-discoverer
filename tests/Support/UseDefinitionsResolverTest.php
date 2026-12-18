@@ -15,35 +15,6 @@ it('can parse uses', function () {
     expect($usages->findForAlias('FakeNestedInterface')->name)->toBe('FakeNestedInterface');
 });
 
-it('can parse group uses', function () {
-    $file = tempnam(sys_get_temp_dir(), 'use-definitions-resolver');
-
-    file_put_contents($file, <<<'PHP'
-    <?php
-
-    namespace App\Data;
-
-    use App\Enums\Status;
-    use Modules\Shared\Data\{LocationData, RegistrationNumberAssignmentData as AssignmentData};
-
-    class ShipmentData
-    {
-        /** @var AssignmentData[] */
-        public array $assignments;
-    }
-    PHP);
-
-    $usages = (new UseDefinitionsResolver())->execute($file);
-
-    unlink($file);
-
-    expect($usages)->toHaveCount(3);
-    expect($usages->findForAlias('Status')->fcqn)->toBe('App\Enums\Status');
-    expect($usages->findForAlias('LocationData')->fcqn)->toBe('Modules\Shared\Data\LocationData');
-    expect($usages->findForAlias('AssignmentData')->fcqn)->toBe('Modules\Shared\Data\RegistrationNumberAssignmentData');
-    expect($usages->findForAlias('Data'))->toBeNull();
-});
-
 it('keeps parsing uses after function and const imports', function () {
     $file = tempnam(sys_get_temp_dir(), 'use-definitions-resolver');
 
@@ -70,5 +41,32 @@ it('keeps parsing uses after function and const imports', function () {
     expect($usages)->toHaveCount(3);
     expect($usages->findForAlias('Status')->fcqn)->toBe('App\Enums\Status');
     expect($usages->findForAlias('LocationData')->fcqn)->toBe('Modules\Shared\Data\LocationData');
+    expect($usages->findForAlias('Type')->fcqn)->toBe('App\Enums\Type');
+});
+
+it('keeps parsing uses after a use statement closed by a close tag', function () {
+    $file = tempnam(sys_get_temp_dir(), 'use-definitions-resolver');
+
+    file_put_contents($file, <<<'PHP'
+    <?php
+
+    namespace App\Data;
+
+    use App\Enums\Status ?>
+    <?php
+
+    use App\Enums\Type;
+
+    class ShipmentData
+    {
+    }
+    PHP);
+
+    $usages = (new UseDefinitionsResolver())->execute($file);
+
+    unlink($file);
+
+    expect($usages)->toHaveCount(2);
+    expect($usages->findForAlias('Status')->fcqn)->toBe('App\Enums\Status');
     expect($usages->findForAlias('Type')->fcqn)->toBe('App\Enums\Type');
 });

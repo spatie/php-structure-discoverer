@@ -35,7 +35,6 @@ class UseDefinitionsResolver
             if ($token->is(T_USE)) {
                 $usages->add(...$this->useResolver->execute($index + 1, $tokens));
 
-                // skip the rest of the statement, so the `function` in `use function` doesn't end the loop
                 $index = $this->findStatementEnd($index, $tokens) + 1;
 
                 continue;
@@ -53,7 +52,7 @@ class UseDefinitionsResolver
 
     private function findStatementEnd(int $index, TokenCollection $tokens): int
     {
-        while ($tokens->has($index) && ! $tokens->get($index)->is(ord(';'))) {
+        while ($tokens->has($index) && ! $tokens->get($index)->is([ord(';'), T_CLOSE_TAG])) {
             $index++;
         }
 

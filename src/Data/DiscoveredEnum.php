@@ -34,6 +34,16 @@ class DiscoveredEnum extends DiscoveredStructure
         return DiscoveredStructureType::Enum;
     }
 
+    /** @return array<int, string> */
+    public function getUnresolvedChainReferences(): array
+    {
+        if ($this->implementsChain !== null) {
+            return [];
+        }
+
+        return $this->implements;
+    }
+
     /**
      * @param ReflectionClass<object> $reflection
      */

@@ -564,17 +564,19 @@ The internals of this package will scan all files within a directory and try to 
 
 Due to this file scanning, this map is incomplete if referenced structures are not being scanned.
 
-For example, we scan for all classes extending Laravel's `Model` in our app directory, a lot of models have been found, but the `User` model is missing.
+To complete the map, the package asks Composer's autoloader for the file of every structure that is extended or implemented but not scanned. It parses that file with the same token parser, without loading the class, and repeats this for its parents and interfaces. The structures found this way are only used to build the chains, they are never returned.
 
-The reason why this is happening is that:
+For example, when we scan for all classes extending Laravel's `Model` in our app directory, the `User` model is found, although it extends `Authenticatable` from the `vendor` directory, which itself extends `Model`.
 
-- The package searches in the app directory for classes extending `Model`
-- `User` extends `Authenticatable`, which itself extends `Model`
-- `Authenticatable` is stored within the `vendor/laravel/...` directory, which isn't being scanned
-- The package does not know that `Authenticatable` extends `Model`
-- `User` will not be found
+A chain still stops at a structure which Composer cannot autoload, and at PHP's built-in classes and interfaces like `RuntimeException` or `Traversable`, because they have no file to parse. So a class extending `RuntimeException` is found when searching for classes extending `RuntimeException`, but not when searching for classes extending `Exception`.
 
-A solution to this problem is to include the `laravel` directory in the scanning process.
+When a structure cannot be autoloaded by Composer, include its directory in the scanning process.
+
+Looking up these extra files can be disabled as such:
+
+```php
+Discover::in(__DIR__)->withoutComposerChains()->extending(Request::class)->get();
+```
 
 ## Testing
 

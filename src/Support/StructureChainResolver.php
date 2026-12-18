@@ -8,26 +8,35 @@ use Spatie\StructureDiscoverer\Data\DiscoveredInterface;
 
 class StructureChainResolver
 {
+    public function __construct(
+        protected ComposerStructuresResolver $composerStructuresResolver = new ComposerStructuresResolver(),
+    ) {
+    }
+
     /**
      * @param array<DiscoveredClass|DiscoveredEnum|DiscoveredInterface> $discovered
      */
-    public function execute(array &$discovered): void
+    public function execute(array &$discovered, bool $withComposer = false): void
     {
+        $structures = $withComposer
+            ? $discovered + $this->composerStructuresResolver->execute($discovered)
+            : $discovered;
+
         foreach ($discovered as $structure) {
             if ($structure instanceof DiscoveredClass && $structure->extendsChain === null) {
-                $this->resolveExtendsChain($discovered, $structure);
+                $this->resolveExtendsChain($structures, $structure);
             }
 
             if ($structure instanceof DiscoveredClass && $structure->implementsChain === null) {
-                $this->resolveImplementsChain($discovered, $structure);
+                $this->resolveImplementsChain($structures, $structure);
             }
 
             if ($structure instanceof DiscoveredEnum && $structure->implementsChain === null) {
-                $this->resolveImplementsChain($discovered, $structure);
+                $this->resolveImplementsChain($structures, $structure);
             }
 
             if ($structure instanceof DiscoveredInterface && $structure->extendsChain === null) {
-                $this->resolveImplementsChain($discovered, $structure);
+                $this->resolveImplementsChain($structures, $structure);
             }
         }
     }

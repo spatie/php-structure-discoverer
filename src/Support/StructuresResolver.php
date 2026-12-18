@@ -26,7 +26,10 @@ class StructuresResolver
         );
 
         if ($profile->config->withChains) {
-            $this->structureChainResolver->execute($structures);
+            $this->structureChainResolver->execute(
+                $structures,
+                $profile->config->withComposerChains
+            );
         }
 
         $structures = array_filter(

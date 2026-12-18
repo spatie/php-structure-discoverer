@@ -56,6 +56,7 @@ class Discover
         StructureParser $structureParser = new PhpTokenStructureParser(),
         ?string $reflectionBasePath = null,
         ?string $reflectionRootNamespace = null,
+        bool $withComposerChains = true,
     ) {
         $this->config = new DiscoverProfileConfig(
             directories: $directories,
@@ -71,6 +72,7 @@ class Discover
             structureParser: $structureParser,
             reflectionBasePath: $reflectionBasePath,
             reflectionRootNamespace: $reflectionRootNamespace,
+            withComposerChains: $withComposerChains,
         );
     }
 
@@ -135,6 +137,13 @@ class Discover
     public function withoutChains(bool $withoutChains = true): self
     {
         $this->config->withChains = ! $withoutChains;
+
+        return $this;
+    }
+
+    public function withoutComposerChains(bool $withoutComposerChains = true): self
+    {
+        $this->config->withComposerChains = ! $withoutComposerChains;
 
         return $this;
     }

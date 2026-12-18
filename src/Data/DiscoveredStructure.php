@@ -21,6 +21,12 @@ abstract class DiscoveredStructure
      */
     abstract public static function fromReflection(ReflectionClass $reflection): DiscoveredStructure;
 
+    /** @return array<int, string> */
+    public function getUnresolvedChainReferences(): array
+    {
+        return [];
+    }
+
     public function getFcqn(): string
     {
         return empty($this->namespace) ? $this->name : "{$this->namespace}\\{$this->name}";

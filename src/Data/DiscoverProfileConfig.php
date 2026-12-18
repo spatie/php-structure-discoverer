@@ -28,6 +28,7 @@ class DiscoverProfileConfig
         public StructureParser $structureParser,
         public ?string $reflectionBasePath,
         public ?string $reflectionRootNamespace,
+        public bool $withComposerChains = true,
     ) {
     }
 

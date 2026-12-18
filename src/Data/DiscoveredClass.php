@@ -36,6 +36,16 @@ class DiscoveredClass extends DiscoveredStructure
         return DiscoveredStructureType::ClassDefinition;
     }
 
+    /** @return array<int, string> */
+    public function getUnresolvedChainReferences(): array
+    {
+        if ($this->extendsChain !== null && $this->implementsChain !== null) {
+            return [];
+        }
+
+        return array_values(array_filter([$this->extends, ...$this->implements]));
+    }
+
     /**
      * @param ReflectionClass<object> $reflection
      */

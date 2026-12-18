@@ -30,6 +30,16 @@ class DiscoveredInterface extends DiscoveredStructure
         return DiscoveredStructureType::Interface;
     }
 
+    /** @return array<int, string> */
+    public function getUnresolvedChainReferences(): array
+    {
+        if ($this->extendsChain !== null) {
+            return [];
+        }
+
+        return $this->extends;
+    }
+
     /**
      * @param ReflectionClass<object> $reflection
      */

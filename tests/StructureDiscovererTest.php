@@ -32,6 +32,9 @@ use Spatie\StructureDiscoverer\Tests\Fakes\FakeWithMultipleClassesSub;
 use Spatie\StructureDiscoverer\Tests\Fakes\Nested\FakeNestedClass;
 use Spatie\StructureDiscoverer\Tests\Fakes\Nested\FakeNestedInterface;
 use Spatie\StructureDiscoverer\Tests\Fakes\OtherNested\FakeOtherNestedClass;
+use Spatie\StructureDiscoverer\Tests\Fixtures\Dependers\FakeChildClassDepender;
+use Spatie\StructureDiscoverer\Tests\Fixtures\Dependers\FakeChildInterfaceDepender;
+use Spatie\StructureDiscoverer\Tests\Fixtures\Dependers\FakeUnknownClassDepender;
 use Spatie\StructureDiscoverer\Tests\Stubs\StubStructureScout;
 
 beforeEach(function () {
@@ -208,6 +211,48 @@ it('can discover classes extending a non included class', function () {
     expect($found)->toEqualCanonicalizing([
         FakeClassDepender::class,
     ]);
+});
+
+it('can resolve chains of structures outside the discovered directories', function () {
+    $foundClasses = Discover::in(__DIR__.'/Fixtures/Dependers')->extending(FakeRootClass::class)->get();
+
+    $foundInterfaces = Discover::in(__DIR__.'/Fixtures/Dependers')
+        ->implementing(FakeRootInterface::class, FakeNestedInterface::class)
+        ->get();
+
+    expect($foundClasses)->toEqualCanonicalizing([
+        FakeChildClassDepender::class,
+    ]);
+
+    expect($foundInterfaces)->toEqualCanonicalizing([
+        FakeChildClassDepender::class,
+        FakeChildInterfaceDepender::class,
+    ]);
+});
+
+it('can resolve chains when a structure outside the discovered directories can not be found', function () {
+    $found = Discover::in(__DIR__.'/Fixtures/Dependers')
+        ->extending('Spatie\\StructureDiscoverer\\Tests\\Fixtures\\Dependers\\FakeUnknownClass')
+        ->get();
+
+    expect($found)->toEqualCanonicalizing([
+        FakeUnknownClassDepender::class,
+    ]);
+});
+
+it('can disable resolving chains of structures outside the discovered directories', function () {
+    $foundClasses = Discover::in(__DIR__.'/Fixtures/Dependers')
+        ->withoutComposerChains()
+        ->extending(FakeRootClass::class)
+        ->get();
+
+    $foundInterfaces = Discover::in(__DIR__.'/Fixtures/Dependers')
+        ->withoutComposerChains()
+        ->implementing(FakeRootInterface::class)
+        ->get();
+
+    expect($foundClasses)->toBeEmpty();
+    expect($foundInterfaces)->toBeEmpty();
 });
 
 it('can discover classes with an attribute', function () {

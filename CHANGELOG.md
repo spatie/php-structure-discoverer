@@ -6,6 +6,52 @@ All notable changes to `php-structure-discoverer` will be documented in this fil
 
 - Added support for using Reflection instead of PHP token parsing to discover structures
 
+## 2.5.0 - 2026-12-18
+
+Chains now follow parents outside the discovered directories, and the token parser handles group imports and qualified attribute names.
+
+### Resolve chains through Composer for structures outside the scanned directories (#52)
+
+Searching for classes with `extending()` or `implementing()` missed classes whose parent lived outside the discovered directories. A `User` model extending a package model like `CasUser`, which itself extends `Model`, was not found when you searched for classes extending `Model` (#45). The chain stopped at the first class the package had not scanned.
+
+The package now asks Composer for the file of each unresolved parent class or interface and parses it, without loading the class. Those structures are only used to build chains and are never returned. Chains still stop at PHP built-in classes and at classes Composer cannot autoload.
+
+```php
+use Illuminate\Database\Eloquent\Model;
+
+// Now also finds App\Models\User extends CasUser extends Model
+Discover::in(app_path('Models'))->extending(Model::class)->get();
+```
+The lookup is on by default, so existing `extending()` and `implementing()` calls can return more results than before. Uncached runs also read some extra vendor files. You can turn the lookup off with `withoutComposerChains()`.
+
+Thanks @rubenvanassche.
+
+### Support group use statements (#48)
+
+Group imports like `use Modules\Shared\Data\{LocationData, RegistrationNumberAssignmentData};` registered a single usage named `Data` and nothing for the classes in the braces. Packages that resolve docblock types through `UseDefinitionsResolver`, like typescript-transformer and laravel-data, then turned `@var RegistrationNumberAssignmentData[]` into `unknown[]` without a warning. Each member of a group now becomes its own usage, aliases included.
+
+The same code had three related bugs, which are fixed too. `use function` and `use const` no longer register a usage named `function` or `const`. `UseDefinitionsResolver` no longer stops reading imports at the `function` keyword of a `use function` line. The second import in `use A\B, \C\D;` is no longer dropped.
+
+Thanks @mikerockett.
+
+### Discover attributes written with qualified names (#49)
+
+`withAttribute()` missed classes whose attribute was written with a qualified name, such as `#[\App\Attributes\Searchable]`, `#[Attributes\Searchable]` or Doctrine's `#[ORM\Entity]`. The token parser only recorded simple names, and it also stopped at the first `]`, so an attribute after one with an array argument (`#[Indexed(['title']), Searchable]`) was lost. All name forms are now recorded, and only the `]` that closes the attribute group ends parsing.
+
+Qualified names in `extends`, `implements` and attributes were also always prefixed with the current namespace. The first segment is now resolved through the file's `use` imports, the way PHP does it. So `use Doctrine\ORM\Mapping as ORM;` with `#[ORM\Entity]` now resolves to `Doctrine\ORM\Mapping\Entity`.
+
+Thanks @codemaster844.
+
+### What's Changed
+
+* Test PHP 8.6 with Pest 5 by @freekmurze in https://github.com/spatie/php-structure-discoverer/pull/47
+* Support group use statements by @mikerockett in https://github.com/spatie/php-structure-discoverer/pull/48
+* Discover attributes written with qualified names by @codemaster844 in https://github.com/spatie/php-structure-discoverer/pull/49
+* Test all supported PHP and Laravel versions by @rubenvanassche in https://github.com/spatie/php-structure-discoverer/pull/51
+* Resolve chains through Composer for structures outside the scanned directories by @rubenvanassche in https://github.com/spatie/php-structure-discoverer/pull/52
+
+**Full Changelog**: https://github.com/spatie/php-structure-discoverer/compare/2.4.4...2.5.0
+
 ## 2.4.4 - 2026-06-15
 
 ### What's Changed

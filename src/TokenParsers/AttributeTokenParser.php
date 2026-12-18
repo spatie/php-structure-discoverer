@@ -27,7 +27,7 @@ class AttributeTokenParser
         do {
             $token = $tokens->get($index);
 
-            if ($token->is(T_STRING) && $parenthesisCount === 0) {
+            if ($token->is([T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NAME_RELATIVE]) && $parenthesisCount === 0) {
                 $attributes[] = new DiscoveredAttribute(
                     $this->referenceTokenResolver->execute($token, $namespace, $usages)
                 );
@@ -41,7 +41,7 @@ class AttributeTokenParser
                 $parenthesisCount--;
             }
 
-            if ($token->is(ord(']'))) {
+            if ($token->is(ord(']')) && $parenthesisCount === 0) {
                 break;
             }
 

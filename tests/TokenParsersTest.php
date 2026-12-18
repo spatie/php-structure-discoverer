@@ -239,6 +239,26 @@ PHP;
     expect(getDiscoveredStructure($definition))->extends->toBe('Spatie\PhpAutoDiscoverer\Parents\ParentClass');
 });
 
+it('can reference a sub namespace of an import', function () {
+    $definition = <<<'PHP'
+    namespace Spatie\PhpAutoDiscoverer;
+
+    use Illuminate\Contracts;
+
+    class BaseClass extends Contracts\Support\Arrayable{}
+PHP;
+
+    expect(getDiscoveredStructure($definition))->extends->toBe(Arrayable::class);
+});
+
+it('can reference a sub namespace in the global namespace', function () {
+    $definition = <<<'PHP'
+    class BaseClass extends Parents\ParentClass{}
+PHP;
+
+    expect(getDiscoveredStructure($definition))->extends->toBe('Parents\ParentClass');
+});
+
 it('can reference an external class', function () {
     $definition = <<<'PHP'
     namespace Spatie\PhpAutoDiscoverer;
@@ -584,6 +604,40 @@ PHP;
         ->toBeInstanceOf(DiscoveredClass::class)
         ->attributes->toEqual([
             new DiscoveredAttribute('Spatie\FirstAttribute'),
+            new DiscoveredAttribute('SecondAttribute'),
+        ]);
+});
+
+it('can resolve attributes with qualified names', function () {
+    $definition = <<<'PHP'
+    namespace Spatie;
+
+    use Doctrine\ORM\Mapping as ORM;
+
+    #[\Attributes\FirstAttribute, Attributes\SecondAttribute, namespace\ThirdAttribute, ORM\Entity]
+    class BaseClass{}
+PHP;
+
+    expect(getDiscoveredStructure($definition))
+        ->toBeInstanceOf(DiscoveredClass::class)
+        ->attributes->toEqual([
+            new DiscoveredAttribute('Attributes\FirstAttribute'),
+            new DiscoveredAttribute('Spatie\Attributes\SecondAttribute'),
+            new DiscoveredAttribute('Spatie\ThirdAttribute'),
+            new DiscoveredAttribute('Doctrine\ORM\Mapping\Entity'),
+        ]);
+});
+
+it('can resolve an attribute after one with an array argument', function () {
+    $definition = <<<'PHP'
+    #[FirstAttribute(['a', 'b']), SecondAttribute]
+    class BaseClass{}
+PHP;
+
+    expect(getDiscoveredStructure($definition))
+        ->toBeInstanceOf(DiscoveredClass::class)
+        ->attributes->toEqual([
+            new DiscoveredAttribute('FirstAttribute'),
             new DiscoveredAttribute('SecondAttribute'),
         ]);
 });

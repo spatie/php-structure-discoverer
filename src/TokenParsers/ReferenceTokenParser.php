@@ -18,9 +18,11 @@ class ReferenceTokenParser
         }
 
         if ($token->is(T_NAME_QUALIFIED)) {
-            [$first, $rest] = explode('\\', $token->text, 2);
+            [$firstSegment, $remainingSegments] = explode('\\', $token->text, 2);
 
-            return $usages->findFcqnForIdentifier($first, $namespace).'\\'.$rest;
+            $resolvedFirstSegment = $usages->findFcqnForIdentifier($firstSegment, $namespace);
+
+            return "{$resolvedFirstSegment}\\{$remainingSegments}";
         }
 
         if ($token->is(T_STRING)) {

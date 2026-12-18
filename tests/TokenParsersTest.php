@@ -608,52 +608,24 @@ PHP;
         ]);
 });
 
-it('can resolve attributes with a fully qualified name', function () {
+it('can resolve attributes with qualified names', function () {
     $definition = <<<'PHP'
     namespace Spatie;
-
-    #[\Attribute]
-    #[\Spatie\Attributes\FirstAttribute]
-    class BaseClass{}
-PHP;
-
-    expect(getDiscoveredStructure($definition))
-        ->toBeInstanceOf(DiscoveredClass::class)
-        ->attributes->toEqual([
-            new DiscoveredAttribute('Attribute'),
-            new DiscoveredAttribute('Spatie\Attributes\FirstAttribute'),
-        ]);
-});
-
-it('can resolve attributes with a qualified or namespace relative name', function () {
-    $definition = <<<'PHP'
-    namespace Spatie;
-
-    #[Attributes\FirstAttribute, namespace\SecondAttribute]
-    class BaseClass{}
-PHP;
-
-    expect(getDiscoveredStructure($definition))
-        ->toBeInstanceOf(DiscoveredClass::class)
-        ->attributes->toEqual([
-            new DiscoveredAttribute('Spatie\Attributes\FirstAttribute'),
-            new DiscoveredAttribute('Spatie\SecondAttribute'),
-        ]);
-});
-
-it('can resolve an attribute through an aliased namespace import', function () {
-    $definition = <<<'PHP'
-    namespace App\Entity;
 
     use Doctrine\ORM\Mapping as ORM;
 
-    #[ORM\Entity]
+    #[\Attributes\FirstAttribute, Attributes\SecondAttribute, namespace\ThirdAttribute, ORM\Entity]
     class BaseClass{}
 PHP;
 
     expect(getDiscoveredStructure($definition))
         ->toBeInstanceOf(DiscoveredClass::class)
-        ->attributes->toEqual([new DiscoveredAttribute('Doctrine\ORM\Mapping\Entity')]);
+        ->attributes->toEqual([
+            new DiscoveredAttribute('Attributes\FirstAttribute'),
+            new DiscoveredAttribute('Spatie\Attributes\SecondAttribute'),
+            new DiscoveredAttribute('Spatie\ThirdAttribute'),
+            new DiscoveredAttribute('Doctrine\ORM\Mapping\Entity'),
+        ]);
 });
 
 it('can resolve an attribute after one with an array argument', function () {

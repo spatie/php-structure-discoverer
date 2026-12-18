@@ -476,7 +476,7 @@ class DiscoveredClass extends DiscoveredStructure
 
 #### DiscoveredInterface
 
-Represents a class, the `$extends` property addresses the direct extends of the interface. The `$extendsChain` property contains all extends for the whole inheritance chain.
+Represents an interface, the `$extends` property addresses the direct extends of the interface. The `$extendsChain` property contains all extends for the whole inheritance chain.
 
 ```php
 class DiscoveredInterface extends DiscoveredStructure
@@ -490,6 +490,7 @@ class DiscoveredInterface extends DiscoveredStructure
         public ?array $extendsChain = null,
     ) {
     }
+}
 ```
 
 #### DiscoveredEnum
@@ -501,8 +502,8 @@ class DiscoveredEnum extends DiscoveredStructure
 {
     public function __construct(
         public string $name,
-        public string $namespace,
         public string $file,
+        public string $namespace,
         public DiscoveredEnumType $type,
         public array $implements,
         public array $attributes,
@@ -512,7 +513,7 @@ class DiscoveredEnum extends DiscoveredStructure
 }
 ```
 
-### DiscoveredTrait
+#### DiscoveredTrait
 
 Represents a discovered trait within the application.
 
@@ -521,8 +522,8 @@ class DiscoveredTrait extends DiscoveredStructure
 {
     public function __construct(
         public string $name,
-        public string $namespace,
         public string $file,
+        public string $namespace,
     ) {
     }
 }

@@ -588,6 +588,53 @@ PHP;
         ]);
 });
 
+it('can resolve attributes with a fully qualified name', function () {
+    $definition = <<<'PHP'
+    namespace Spatie;
+
+    #[\Attribute]
+    #[\Spatie\Attributes\FirstAttribute]
+    class BaseClass{}
+PHP;
+
+    expect(getDiscoveredStructure($definition))
+        ->toBeInstanceOf(DiscoveredClass::class)
+        ->attributes->toEqual([
+            new DiscoveredAttribute('Attribute'),
+            new DiscoveredAttribute('Spatie\Attributes\FirstAttribute'),
+        ]);
+});
+
+it('can resolve attributes with a qualified or namespace relative name', function () {
+    $definition = <<<'PHP'
+    namespace Spatie;
+
+    #[Attributes\FirstAttribute, namespace\SecondAttribute]
+    class BaseClass{}
+PHP;
+
+    expect(getDiscoveredStructure($definition))
+        ->toBeInstanceOf(DiscoveredClass::class)
+        ->attributes->toEqual([
+            new DiscoveredAttribute('Spatie\Attributes\FirstAttribute'),
+            new DiscoveredAttribute('Spatie\SecondAttribute'),
+        ]);
+});
+
+it('can resolve an attribute after one with an array argument', function () {
+    $definition = <<<'PHP'
+    #[FirstAttribute(['a', 'b']), SecondAttribute]
+    class BaseClass{}
+PHP;
+
+    expect(getDiscoveredStructure($definition))
+        ->toBeInstanceOf(DiscoveredClass::class)
+        ->attributes->toEqual([
+            new DiscoveredAttribute('FirstAttribute'),
+            new DiscoveredAttribute('SecondAttribute'),
+        ]);
+});
+
 it('can have attributes on multiple structures', function () {
     $definition = <<<'PHP'
     use Spatie\FirstAttribute;

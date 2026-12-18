@@ -143,6 +143,78 @@ PHP;
     ]);
 });
 
+it('can group import statements', function () {
+    $definition = <<<'PHP'
+    namespace Spatie\PhpAutoDiscoverer;
+
+    use Illuminate\Contracts\Support\{
+        Arrayable as OtherArrayable,
+        Responsable,
+        Jsonable as OtherJsonable,
+    };
+
+    class BaseClass implements OtherArrayable, Responsable, OtherJsonable {}
+PHP;
+
+    expect(getDiscoveredStructure($definition))->implements->toBe([
+        Arrayable::class,
+        Responsable::class,
+        Jsonable::class,
+    ]);
+});
+
+it('can group import statements with a single segment prefix and qualified names', function () {
+    $definition = <<<'PHP'
+    namespace Spatie\PhpAutoDiscoverer;
+
+    use Illuminate\{Contracts\Support\Arrayable, Contracts\Support\Jsonable as OtherJsonable};
+
+    class BaseClass implements Arrayable, OtherJsonable {}
+PHP;
+
+    expect(getDiscoveredStructure($definition))->implements->toBe([
+        Arrayable::class,
+        Jsonable::class,
+    ]);
+});
+
+it('strips the leading backslash from import statements', function () {
+    $definition = <<<'PHP'
+    namespace Spatie\PhpAutoDiscoverer;
+
+    use Illuminate\Contracts\Support\Arrayable, \Illuminate\Contracts\Support\Jsonable;
+    use \Illuminate\Contracts\Support\{Responsable};
+
+    class BaseClass implements Arrayable, Jsonable, Responsable {}
+PHP;
+
+    expect(getDiscoveredStructure($definition))->implements->toBe([
+        Arrayable::class,
+        Jsonable::class,
+        Responsable::class,
+    ]);
+});
+
+it('does not import functions or constants as classes', function () {
+    $definition = <<<'PHP'
+    namespace Spatie\PhpAutoDiscoverer;
+
+    use function Illuminate\Contracts\Support\Arrayable;
+    use const Illuminate\Contracts\Support\{Jsonable};
+    use Illuminate\Contracts\Support\{function Htmlable, const Renderable, Responsable};
+
+    class BaseClass implements Arrayable, Jsonable, Htmlable, Renderable, Responsable {}
+PHP;
+
+    expect(getDiscoveredStructure($definition))->implements->toBe([
+        'Spatie\PhpAutoDiscoverer\Arrayable',
+        'Spatie\PhpAutoDiscoverer\Jsonable',
+        'Spatie\PhpAutoDiscoverer\Htmlable',
+        'Spatie\PhpAutoDiscoverer\Renderable',
+        Responsable::class,
+    ]);
+});
+
 /**
  * References
  */
